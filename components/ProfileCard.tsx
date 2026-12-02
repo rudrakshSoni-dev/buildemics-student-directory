@@ -26,7 +26,7 @@ export function ProfileCard({ p }: { p: PublicProfile }) {
       )}
       {p.headline && <p className="mt-3 line-clamp-2 text-[14.5px] leading-relaxed text-ink-body">{p.headline}</p>}
       {top && (
-        <p className="mt-3 line-clamp-1 rounded-xl bg-chalk px-3 py-2 text-[13px] text-ink-body">
+        <p className="mt-3 truncate rounded-xl bg-chalk px-3 py-2 text-[13px] text-ink-body">
           <span className="font-semibold text-deep">{top.kind === "RESEARCH" ? "Research" : "Project"}:</span> {top.title}
         </p>
       )}

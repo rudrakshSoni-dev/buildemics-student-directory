@@ -145,9 +145,9 @@ export default async function DirectoryPage(props: PageProps<"/">) {
         </div>
 
         {result.profiles.length ? (
-          <ul className="mt-5 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+          <ul className="mt-5 grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
             {result.profiles.map((p) => (
-              <li key={p.slug}>
+              <li key={p.slug} className="min-w-0">
                 <ProfileCard p={p} />
               </li>
             ))}

@@ -156,10 +156,7 @@ export function DashboardClient({ data }: { data: DashboardData }) {
               <button
                 className="btn btn-primary shrink-0"
                 disabled={!hasMaterials || pending || !data.aiEnabled}
-                onClick={() => {
-                  if (dirty && !confirm("Generating will replace your unsaved edits. Continue?")) return;
-                  run("generate", generateDraft);
-                }}
+                onClick={() => run("generate", generateDraft)}
               >
                 {busy === "generate" ? (
                   <>
@@ -173,6 +170,7 @@ export function DashboardClient({ data }: { data: DashboardData }) {
               </button>
             </div>
             {!data.aiEnabled && <p className="mt-2 text-sm text-red-700">AI is not configured on this deployment.</p>}
+            {dirty && hasDraft && <p className="mt-2 text-[13px] text-amber-700">Heads up: regenerating replaces your unsaved edits below.</p>}
             {data.aiNotes && (
               <div className="mt-4 rounded-2xl bg-amber-50 px-4 py-3 text-[14px] text-amber-900">
                 <p className="font-semibold">Things the AI couldn’t confirm — please check:</p>
@@ -236,15 +234,7 @@ export function DashboardClient({ data }: { data: DashboardData }) {
             )}
             {dirty && <p className="text-center text-[12.5px] text-amber-700">You have unsaved changes.</p>}
           </div>
-          <button
-            className="w-full text-center text-[13px] text-ink-muted underline hover:text-red-700"
-            disabled={pending}
-            onClick={() => {
-              if (confirm("Delete your profile and all uploaded files? This cannot be undone.")) run("delete", deleteMyProfile, () => location.reload());
-            }}
-          >
-            Delete my profile and files
-          </button>
+          <DeleteProfile disabled={pending} onConfirm={() => run("delete", deleteMyProfile, () => location.reload())} />
         </aside>
       </div>
     </div>
@@ -258,6 +248,29 @@ function toInput(f: FormProfile): EditableProfile {
 }
 
 // ---------- Pieces ----------
+
+function DeleteProfile({ onConfirm, disabled }: { onConfirm: () => void; disabled: boolean }) {
+  const [armed, setArmed] = useState(false);
+  if (!armed)
+    return (
+      <button className="w-full text-center text-[13px] text-ink-muted underline hover:text-red-700" onClick={() => setArmed(true)}>
+        Delete my profile and files
+      </button>
+    );
+  return (
+    <div className="rounded-2xl bg-red-50 p-3 text-center text-[13px] text-red-800">
+      <p>Permanently delete your profile and all uploaded files? This can’t be undone.</p>
+      <div className="mt-2 flex justify-center gap-2">
+        <button className="btn bg-red-600 py-1.5 text-[13px] text-white hover:bg-red-700" disabled={disabled} onClick={onConfirm}>
+          Yes, delete
+        </button>
+        <button className="btn btn-ghost py-1.5 text-[13px]" onClick={() => setArmed(false)}>
+          Cancel
+        </button>
+      </div>
+    </div>
+  );
+}
 
 function StatusPill({ live, published, isPublic, slug }: { live: boolean; published: boolean; isPublic: boolean; slug: string }) {
   if (live)
@@ -363,6 +376,11 @@ function Materials({
             }}
           />
         </label>
+        <p className="mt-2 text-[12.5px] text-ink-muted">
+          No resume handy? Download a sample to try:{" "}
+          <a href="/samples/priya-nair-resume.pdf" download className="font-medium text-spark hover:underline">clean PDF</a> ·{" "}
+          <a href="/samples/messy-scanned-resume.pdf" download className="font-medium text-spark hover:underline">messy scanned PDF</a>
+        </p>
       </div>
 
       <div>

@@ -12,7 +12,7 @@ export function Logo({ className = "" }: { className?: string }) {
         <path d="M10 8h7.2c3.3 0 5.3 1.6 5.3 4.2 0 1.7-.9 2.9-2.4 3.4 1.9.4 3.1 1.8 3.1 3.8 0 2.9-2.2 4.6-5.8 4.6H10V8Zm4 6.4h2.6c1.2 0 1.9-.6 1.9-1.5s-.7-1.5-1.9-1.5H14v3Zm0 6.3h3c1.3 0 2-.6 2-1.6s-.7-1.6-2-1.6h-3v3.2Z" fill="#fff" />
       </svg>
       <span className="text-[17px]">
-        Buildemics <span className="font-medium text-ink-muted">Students</span>
+        Buildemics <span className="hidden font-medium text-ink-muted min-[420px]:inline">Students</span>
       </span>
     </span>
   );

@@ -74,7 +74,7 @@ export default async function ProfilePage(props: PageProps<"/students/[slug]">) 
         </div>
       </header>
 
-      <div className="mt-6 grid gap-6 md:grid-cols-[1fr_280px]">
+      <div className="mt-6 grid grid-cols-1 gap-6 md:grid-cols-[minmax(0,1fr)_280px]">
         <div className="space-y-6">
           {p.bio && (
             <section className="card p-6 sm:p-7">
