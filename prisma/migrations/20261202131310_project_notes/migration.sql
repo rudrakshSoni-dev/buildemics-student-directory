@@ -1,0 +1,5 @@
+-- AlterTable
+ALTER TABLE "Upload" ADD COLUMN     "link" TEXT,
+ALTER COLUMN "url" DROP NOT NULL,
+ALTER COLUMN "filename" DROP NOT NULL,
+ALTER COLUMN "mime" DROP NOT NULL;

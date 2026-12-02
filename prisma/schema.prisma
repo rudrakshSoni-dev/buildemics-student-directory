@@ -1,0 +1,174 @@
+generator client {
+  provider        = "prisma-client"
+  output          = "../lib/generated/prisma"
+  previewFeatures = ["postgresqlExtensions"]
+}
+
+datasource db {
+  provider   = "postgresql"
+  extensions = [vector]
+}
+
+enum Role {
+  STUDENT
+  ADMIN
+}
+
+enum ProfileStatus {
+  DRAFT
+  PUBLISHED
+}
+
+enum ProjectKind {
+  RESEARCH
+  PROJECT
+}
+
+enum UploadKind {
+  RESUME
+  PROJECT_FILE
+}
+
+// ---------- Auth.js ----------
+
+model User {
+  id            String    @id @default(cuid())
+  name          String?
+  email         String    @unique
+  emailVerified DateTime?
+  image         String?
+  passwordHash  String?
+  role          Role      @default(STUDENT)
+  createdAt     DateTime  @default(now())
+  updatedAt     DateTime  @updatedAt
+
+  accounts Account[]
+  sessions Session[]
+  profile  Profile?
+}
+
+model Account {
+  userId            String
+  type              String
+  provider          String
+  providerAccountId String
+  refresh_token     String?
+  access_token      String?
+  expires_at        Int?
+  token_type        String?
+  scope             String?
+  id_token          String?
+  session_state     String?
+  createdAt         DateTime @default(now())
+  updatedAt         DateTime @updatedAt
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@id([provider, providerAccountId])
+}
+
+model Session {
+  sessionToken String   @unique
+  userId       String
+  expires      DateTime
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+}
+
+model VerificationToken {
+  identifier String
+  token      String
+  expires    DateTime
+
+  @@id([identifier, token])
+}
+
+// ---------- Directory ----------
+
+model Profile {
+  id     String @id @default(cuid())
+  userId String @unique
+  slug   String @unique
+
+  name         String  @default("")
+  school       String?
+  grade        String?
+  headline     String?
+  bio          String?
+  location     String?
+  contactEmail String?
+  subjects     String[] @default([])
+  skills       String[] @default([])
+  /// [{ label: string, url: string }]
+  links        Json     @default("[]")
+
+  // Consent: nothing is public unless the student opts in.
+  isPublic  Boolean       @default(false)
+  consentAt DateTime?
+  status    ProfileStatus @default(DRAFT)
+  publishedAt DateTime?
+
+  // Featured "Buildemics Researcher" (admin-controlled).
+  isFeatured Boolean @default(false)
+  programme  String?
+
+  // Per-field privacy.
+  showSchool   Boolean @default(true)
+  showGrade    Boolean @default(true)
+  showLocation Boolean @default(true)
+  showEmail    Boolean @default(false)
+  showResume   Boolean @default(false)
+
+  // AI bookkeeping.
+  aiNotes     String?
+  generatedAt DateTime?
+  embedding   Unsupported("vector(768)")?
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  user     User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  projects Project[]
+  uploads  Upload[]
+
+  @@index([isPublic, status, isFeatured])
+}
+
+model Project {
+  id        String      @id @default(cuid())
+  profileId String
+  kind      ProjectKind @default(PROJECT)
+  title     String
+  summary   String      @default("")
+  role      String?
+  mentor    String?
+  year      String?
+  url       String?
+  tags      String[]    @default([])
+  order     Int         @default(0)
+
+  profile Profile @relation(fields: [profileId], references: [id], onDelete: Cascade)
+
+  @@index([profileId])
+}
+
+model Upload {
+  id        String     @id @default(cuid())
+  profileId String
+  kind      UploadKind
+  /// Storage ref (private blob URL or local:...). Null for note/link-only project entries.
+  url       String?
+  filename  String?
+  mime      String?
+  /// Project link the student added (GitHub, demo, paper...).
+  link      String?
+  /// Short description the student typed.
+  note      String?
+  createdAt DateTime   @default(now())
+
+  profile Profile @relation(fields: [profileId], references: [id], onDelete: Cascade)
+
+  @@index([profileId])
+}
