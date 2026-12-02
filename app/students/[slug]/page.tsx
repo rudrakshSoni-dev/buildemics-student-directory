@@ -34,7 +34,7 @@ export default async function ProfilePage(props: PageProps<"/students/[slug]">) 
   const meta = [p.grade, p.school, p.location].filter(Boolean);
 
   return (
-    <article className="mx-auto max-w-4xl px-4 py-8 sm:px-6 sm:py-12" itemScope itemType="https://schema.org/Person">
+    <article className="mx-auto max-w-5xl px-4 py-8 sm:px-8 sm:py-12" itemScope itemType="https://schema.org/Person">
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: jsonLdString(personJsonLd(p)) }} />
 
       <nav aria-label="Breadcrumb" className="mb-5 text-sm text-ink-muted">
@@ -45,40 +45,39 @@ export default async function ProfilePage(props: PageProps<"/students/[slug]">) 
         <span className="text-ink">{p.name}</span>
       </nav>
 
-      <header className="card overflow-hidden">
-        <div className={`h-24 sm:h-28 ${p.isFeatured ? "bg-gradient-to-r from-lilac to-deep" : "bg-lavender"}`} aria-hidden />
-        <div className="px-5 pb-6 sm:px-8">
-          <div className="-mt-10 flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
-            <div className="rounded-full bg-white p-1.5 w-fit">
-              <Avatar name={p.name} size={84} />
-            </div>
-            <ShareButton url={url} title={`${p.name} — Buildemics student`} text={p.headline ?? undefined} />
+      <header className="frame px-5 py-7 sm:px-10 sm:py-10">
+        <div className="flex items-start justify-between gap-4">
+          <div className="rounded-full bg-white p-1 shadow-[var(--shadow-hairline)]">
+            <Avatar name={p.name} size={80} />
           </div>
-          <h1 className="mt-4 text-[clamp(26px,3.6vw,38px)] font-semibold leading-tight" itemProp="name">
-            {p.name}
-          </h1>
-          {p.headline && (
-            <p className="mt-2 text-[17px] leading-relaxed text-ink-body" itemProp="description">
-              {p.headline}
-            </p>
-          )}
-          <div className="mt-3 flex flex-wrap items-center gap-x-3 gap-y-2 text-[14.5px] text-ink-muted">
-            {p.isFeatured && <ResearcherBadge programme={p.programme} size="md" />}
-            {meta.map((m, i) => (
-              <span key={i}>{m}</span>
-            ))}
-          </div>
-          {p.isFeatured && p.programme && (
-            <p className="mt-3 text-sm text-deep">Completed the {p.programme} research programme with a Buildemics PhD mentor.</p>
-          )}
+          <ShareButton url={url} title={`${p.name} — Buildemics student`} text={p.headline ?? undefined} />
         </div>
+        <h1 className="display mt-6 text-[clamp(32px,4.6vw,52px)]" itemProp="name">
+          {p.name}
+        </h1>
+        {p.headline && (
+          <p className="mt-3 max-w-2xl text-[clamp(17px,1.5vw,19px)] leading-relaxed text-ink-body" itemProp="description">
+            {p.headline}
+          </p>
+        )}
+        <div className="mt-4 flex flex-wrap items-center gap-x-3 gap-y-2 text-[14.5px] text-ink-muted">
+          {p.isFeatured && <ResearcherBadge programme={p.programme} size="md" />}
+          {meta.map((m, i) => (
+            <span key={i} className="after:ml-3 after:text-line after:content-['/'] last:after:content-none">
+              {m}
+            </span>
+          ))}
+        </div>
+        {p.isFeatured && p.programme && (
+          <p className="mt-3 text-sm text-deep">Completed the {p.programme} research programme with a Buildemics PhD mentor.</p>
+        )}
       </header>
 
-      <div className="mt-6 grid grid-cols-1 gap-6 md:grid-cols-[minmax(0,1fr)_280px]">
+      <div className="mt-8 grid grid-cols-1 gap-6 md:grid-cols-[minmax(0,1fr)_280px]">
         <div className="space-y-6">
           {p.bio && (
             <section className="card p-6 sm:p-7">
-              <h2 className="text-lg font-semibold">About</h2>
+              <h2 className="display text-[22px]">About</h2>
               <p className="mt-3 leading-relaxed text-ink-body">{p.bio}</p>
             </section>
           )}
@@ -89,7 +88,7 @@ export default async function ProfilePage(props: PageProps<"/students/[slug]">) 
         <aside className="space-y-6">
           {p.subjects.length > 0 && (
             <section className="card p-5">
-              <h2 className="text-sm font-semibold uppercase tracking-wider text-ink-muted">Subjects</h2>
+              <h2 className="text-[12px] font-medium uppercase tracking-[0.14em] text-ink-muted">Subjects</h2>
               <ul className="mt-3 flex flex-wrap gap-1.5">
                 {p.subjects.map((s) => (
                   <li key={s}>
@@ -103,7 +102,7 @@ export default async function ProfilePage(props: PageProps<"/students/[slug]">) 
           )}
           {p.skills.length > 0 && (
             <section className="card p-5">
-              <h2 className="text-sm font-semibold uppercase tracking-wider text-ink-muted">Skills</h2>
+              <h2 className="text-[12px] font-medium uppercase tracking-[0.14em] text-ink-muted">Skills</h2>
               <ul className="mt-3 flex flex-wrap gap-1.5">
                 {p.skills.map((s) => (
                   <li key={s}>
@@ -117,7 +116,7 @@ export default async function ProfilePage(props: PageProps<"/students/[slug]">) 
           )}
           {(p.links.length > 0 || p.email || p.resumeUrl) && (
             <section className="card p-5">
-              <h2 className="text-sm font-semibold uppercase tracking-wider text-ink-muted">Links</h2>
+              <h2 className="text-[12px] font-medium uppercase tracking-[0.14em] text-ink-muted">Links</h2>
               <ul className="mt-3 space-y-2 text-[14.5px]">
                 {p.links.map((l) => (
                   <li key={l.url}>
@@ -156,11 +155,11 @@ export default async function ProfilePage(props: PageProps<"/students/[slug]">) 
 function WorkSection({ title, items }: { title: string; items: PublicProject[] }) {
   return (
     <section className="card p-6 sm:p-7">
-      <h2 className="text-lg font-semibold">{title}</h2>
-      <ol className="mt-4 space-y-5">
+      <h2 className="display text-[22px]">{title}</h2>
+      <ol className="mt-5 space-y-5">
         {items.map((x) => (
-          <li key={x.id} className="relative border-l-2 border-line-lilac pl-4">
-            <h3 className="font-semibold leading-snug">
+          <li key={x.id} className="relative border-t border-line pt-5 first:border-t-0 first:pt-0">
+            <h3 className="text-[17px] font-medium leading-snug tracking-[-0.01em]">
               {x.url ? (
                 <a href={x.url} target="_blank" rel="noopener noreferrer nofollow" className="hover:text-spark">
                   {x.title} ↗

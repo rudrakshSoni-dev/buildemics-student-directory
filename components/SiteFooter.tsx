@@ -3,8 +3,8 @@ import { Logo } from "@/components/Logo";
 
 export function SiteFooter() {
   return (
-    <footer className="mt-20 border-t border-line bg-white">
-      <div className="mx-auto flex max-w-6xl flex-col gap-6 px-4 py-10 sm:flex-row sm:items-start sm:justify-between sm:px-6">
+    <footer className="mt-24 border-t border-line bg-white">
+      <div className="mx-auto flex max-w-7xl flex-col gap-6 px-4 py-12 sm:flex-row sm:items-start sm:justify-between sm:px-8">
         <div className="max-w-sm space-y-3">
           <Logo />
           <p className="text-sm text-ink-muted">

@@ -55,26 +55,27 @@ export default async function DirectoryPage(props: PageProps<"/">) {
     <>
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: jsonLdString(directoryJsonLd(result.profiles)) }} />
 
-      <section className="relative overflow-hidden bg-gradient-to-br from-lilac via-[#7a4bdc] to-deep text-white">
-        <div aria-hidden className="pointer-events-none absolute -right-24 -top-24 h-80 w-80 rounded-full bg-white/10 blur-3xl" />
-        <div className="relative mx-auto max-w-6xl px-4 pb-14 pt-12 sm:px-6 sm:pb-16 sm:pt-16">
-          <p className="text-[13px] font-semibold uppercase tracking-[0.12em] text-white/80">Buildemics Student Directory</p>
-          <h1 className="mt-3 max-w-2xl text-[clamp(30px,4.6vw,52px)] font-semibold leading-[1.08] tracking-[-0.03em]">
-            School students doing real research.
-          </h1>
-          <p className="mt-4 max-w-xl text-[clamp(16px,1.3vw,19px)] leading-relaxed text-white/85">
+      <section className="border-b border-line">
+        <div className="mx-auto max-w-3xl px-4 pb-12 pt-12 sm:px-8 sm:pb-16 sm:pt-20">
+          <p className="text-[13px] font-medium uppercase tracking-[0.14em] text-spark">Buildemics Student Directory</p>
+          <h1 className="display mt-4 text-[clamp(36px,5.4vw,64px)]">School students doing real research.</h1>
+          <p className="mt-5 max-w-xl text-[clamp(16px,1.3vw,18px)] leading-relaxed text-ink-muted">
             Browse the research, projects and skills of Buildemics students — many mentored by PhD researchers.
           </p>
-          <form action="/" method="get" role="search" className="mt-8 flex max-w-2xl gap-2 rounded-full bg-white p-1.5 shadow-lg shadow-deep/20">
+          <form action="/" method="get" role="search" className="mt-9 flex max-w-2xl gap-2 rounded-full bg-chalk p-1.5 shadow-[var(--shadow-hairline)] focus-within:shadow-[inset_0_0_0_2px_var(--color-spark)]">
             <label htmlFor="q" className="sr-only">
               Search students
             </label>
+            <svg viewBox="0 0 20 20" aria-hidden className="ml-3 h-5 w-5 shrink-0 self-center text-ink-muted" fill="none" stroke="currentColor" strokeWidth="1.6">
+              <circle cx="9" cy="9" r="6" />
+              <path d="m13.5 13.5 4 4" strokeLinecap="round" />
+            </svg>
             <input
               id="q"
               name="q"
               defaultValue={f.q}
               placeholder='Try "climate research" or "Python"'
-              className="min-w-0 flex-1 rounded-full bg-transparent px-4 text-[15.5px] text-ink placeholder:text-ink-muted focus:outline-none"
+              className="min-w-0 flex-1 bg-transparent px-1 text-[15.5px] text-ink placeholder:text-ink-muted focus:outline-none"
             />
             {f.subject && <input type="hidden" name="subject" value={f.subject} />}
             {f.featured && <input type="hidden" name="featured" value="1" />}
@@ -83,46 +84,56 @@ export default async function DirectoryPage(props: PageProps<"/">) {
         </div>
       </section>
 
-      <div className="mx-auto max-w-6xl px-4 sm:px-6">
-        {/* Filters */}
-        <div className="-mt-6 card relative space-y-3 p-4 sm:p-5">
-          <FilterRow label="Subject">
-            <Chip href={hrefWith(f, { subject: undefined })} active={!f.subject}>
-              All
-            </Chip>
+      <div className="mx-auto max-w-7xl px-4 sm:px-8">
+        {/* Filters: plain text links, gallery-index style */}
+        <div className="mx-auto max-w-3xl space-y-5 border-b border-line py-8 sm:px-8">
+          <FilterRow label="Subjects">
             {facets.subjects.map((s) => (
-              <Chip key={s.value} href={hrefWith(f, { subject: f.subject === s.value ? undefined : s.value })} active={f.subject === s.value}>
+              <FilterLink key={s.value} href={hrefWith(f, { subject: f.subject === s.value ? undefined : s.value })} active={f.subject === s.value}>
                 {s.value}
-              </Chip>
+              </FilterLink>
             ))}
           </FilterRow>
-          <FilterRow label="Skill">
+          <FilterRow label="Skills">
             {facets.skills.map((s) => (
-              <Chip key={s.value} href={hrefWith(f, { skill: f.skill === s.value ? undefined : s.value })} active={f.skill === s.value}>
+              <FilterLink key={s.value} href={hrefWith(f, { skill: f.skill === s.value ? undefined : s.value })} active={f.skill === s.value}>
                 {s.value}
-              </Chip>
+              </FilterLink>
             ))}
           </FilterRow>
           <FilterRow label="More">
-            <Chip href={hrefWith(f, { featured: f.featured ? undefined : "1" })} active={!!f.featured}>
-              ★ Buildemics Researchers
-            </Chip>
-            <Chip href={hrefWith(f, { type: f.type === "research" ? undefined : "research" })} active={f.type === "research"}>
+            <FilterLink href={hrefWith(f, { featured: f.featured ? undefined : "1" })} active={!!f.featured}>
+              Buildemics Researchers
+            </FilterLink>
+            <FilterLink href={hrefWith(f, { type: f.type === "research" ? undefined : "research" })} active={f.type === "research"}>
               Has research
-            </Chip>
-            <Chip href={hrefWith(f, { type: f.type === "project" ? undefined : "project" })} active={f.type === "project"}>
+            </FilterLink>
+            <FilterLink href={hrefWith(f, { type: f.type === "project" ? undefined : "project" })} active={f.type === "project"}>
               Has projects
-            </Chip>
+            </FilterLink>
             {facets.grades.map((g) => (
-              <Chip key={g.value} href={hrefWith(f, { grade: f.grade === g.value ? undefined : g.value })} active={f.grade === g.value}>
+              <FilterLink key={g.value} href={hrefWith(f, { grade: f.grade === g.value ? undefined : g.value })} active={f.grade === g.value}>
                 {g.value}
-              </Chip>
+              </FilterLink>
             ))}
           </FilterRow>
+          {active && (
+            <div className="flex flex-wrap items-center gap-2 pt-1">
+              {f.q && <ActivePill href={hrefWith(f, { q: undefined })}>“{f.q}”</ActivePill>}
+              {f.subject && <ActivePill href={hrefWith(f, { subject: undefined })}>{f.subject}</ActivePill>}
+              {f.skill && <ActivePill href={hrefWith(f, { skill: undefined })}>{f.skill}</ActivePill>}
+              {f.featured && <ActivePill href={hrefWith(f, { featured: undefined })}>Buildemics Researchers</ActivePill>}
+              {f.type && <ActivePill href={hrefWith(f, { type: undefined })}>{f.type === "research" ? "Has research" : "Has projects"}</ActivePill>}
+              {f.grade && <ActivePill href={hrefWith(f, { grade: undefined })}>{f.grade}</ActivePill>}
+              <Link href="/" className="ml-1 text-[14px] text-ink-muted underline-offset-4 hover:text-spark hover:underline">
+                Clear filters
+              </Link>
+            </div>
+          )}
         </div>
 
-        <div className="mt-8 flex flex-wrap items-baseline justify-between gap-2">
-          <h2 className="text-lg font-semibold">
+        <div className="mt-10 flex flex-wrap items-baseline justify-between gap-3">
+          <h2 className="display text-[clamp(24px,2.6vw,32px)]">
             {f.q && result.mode === "closest" ? (
               <>
                 No direct matches for <span className="text-spark">“{f.q}”</span> — closest profiles
@@ -136,20 +147,13 @@ export default async function DirectoryPage(props: PageProps<"/">) {
             ) : (
               "All students"
             )}
-            <span className="ml-2 text-[15px] font-normal text-ink-muted">{result.total}</span>
+            <span className="ml-3 align-middle text-[15px] tracking-normal text-ink-muted">{result.total}</span>
           </h2>
-          <div className="flex items-center gap-3 text-sm text-ink-muted">
-            {(result.mode === "semantic" || result.mode === "closest") && <span className="chip">AI semantic search</span>}
-            {active && (
-              <Link href="/" className="font-medium text-spark hover:underline">
-                Clear filters
-              </Link>
-            )}
-          </div>
+          {(result.mode === "semantic" || result.mode === "closest") && <span className="chip">AI semantic search</span>}
         </div>
 
         {result.profiles.length ? (
-          <ul className="mt-5 grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
+          <ul className="mt-6 grid grid-cols-1 gap-x-8 gap-y-12 sm:grid-cols-2 lg:grid-cols-3">
             {result.profiles.map((p) => (
               <li key={p.slug} className="min-w-0">
                 <ProfileCard p={p} />
@@ -157,7 +161,7 @@ export default async function DirectoryPage(props: PageProps<"/">) {
             ))}
           </ul>
         ) : (
-          <div className="mt-6 card p-10 text-center">
+          <div className="frame mt-6 p-12 text-center">
             <p className="text-lg font-semibold">No students match that yet.</p>
             <p className="mt-1 text-ink-muted">Try a broader search or clear the filters.</p>
             <Link href="/" className="btn btn-outline mt-5">
@@ -187,24 +191,38 @@ export default async function DirectoryPage(props: PageProps<"/">) {
 
 function FilterRow({ label, children }: { label: string; children: React.ReactNode }) {
   return (
-    <div className="flex items-center gap-3">
-      <span className="w-16 shrink-0 text-[12px] font-semibold uppercase tracking-wider text-ink-muted">{label}</span>
-      <div className="no-scrollbar -mr-4 flex flex-1 gap-1.5 overflow-x-auto pr-4 sm:mr-0 sm:flex-wrap sm:overflow-visible sm:pr-0">{children}</div>
+    <div className="flex flex-col gap-2 sm:flex-row sm:gap-6">
+      <span className="w-20 shrink-0 pt-1 text-[13px] text-ink-muted">{label}</span>
+      <div className="no-scrollbar -mx-4 flex flex-1 gap-x-5 gap-y-1.5 overflow-x-auto px-4 sm:mx-0 sm:flex-wrap sm:overflow-visible sm:px-0">{children}</div>
     </div>
   );
 }
 
-function Chip({ href, active, children }: { href: string; active?: boolean; children: React.ReactNode }) {
+function FilterLink({ href, active, children }: { href: string; active?: boolean; children: React.ReactNode }) {
   return (
     <Link
       href={href}
       scroll={false}
       aria-pressed={active}
-      className={`shrink-0 rounded-full px-3 py-1.5 text-[13.5px] font-medium transition-colors ${
-        active ? "bg-spark text-white" : "bg-chalk text-ink-body hover:bg-lavender hover:text-deep"
+      className={`shrink-0 whitespace-nowrap text-[17px] tracking-[-0.01em] transition-colors sm:text-[18px] ${
+        active ? "text-spark" : "text-ink hover:text-ink-muted"
       }`}
     >
       {children}
+    </Link>
+  );
+}
+
+function ActivePill({ href, children }: { href: string; children: React.ReactNode }) {
+  return (
+    <Link
+      href={href}
+      scroll={false}
+      aria-label={`Remove filter ${typeof children === "string" ? children : ""}`.trim()}
+      className="inline-flex items-center gap-1.5 rounded-full bg-chalk px-3 py-1 text-[14px] text-ink shadow-[var(--shadow-hairline)] hover:bg-lavender"
+    >
+      {children}
+      <span aria-hidden className="text-ink-muted">×</span>
     </Link>
   );
 }

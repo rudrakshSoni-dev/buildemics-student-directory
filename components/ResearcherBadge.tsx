@@ -2,7 +2,7 @@ export function ResearcherBadge({ programme, size = "sm" }: { programme?: string
   return (
     <span
       title={programme ? `Completed ${programme} with Buildemics` : "Completed a Buildemics research programme"}
-      className={`inline-flex items-center gap-1 rounded-full bg-gradient-to-r from-lilac to-deep font-semibold text-white ${
+      className={`inline-flex shrink-0 items-center gap-1 rounded-full bg-lavender font-medium text-deep shadow-[inset_0_0_0_1px_var(--color-line-lilac)] [&>svg]:text-spark ${
         size === "md" ? "px-3 py-1 text-[13px]" : "px-2.5 py-0.5 text-[11.5px]"
       }`}
     >

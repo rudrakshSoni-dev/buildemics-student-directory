@@ -4,20 +4,25 @@ import { AuthNav } from "@/components/AuthNav";
 
 export function SiteHeader() {
   return (
-    <header className="sticky top-0 z-30 border-b border-line/70 bg-white/85 backdrop-blur-md">
-      <div className="mx-auto flex h-16 max-w-6xl items-center justify-between gap-3 px-4 sm:px-6">
-        <Link href="/" aria-label="Buildemics student directory home" className="rounded-xl">
+    <header className="sticky top-0 z-30 border-b border-line bg-white/90 backdrop-blur-md">
+      <div className="mx-auto flex h-[72px] max-w-7xl items-center justify-between gap-3 px-4 sm:px-8 md:grid md:grid-cols-[1fr_auto_1fr]">
+        <Link href="/" aria-label="Buildemics student directory home" className="flex w-fit items-center rounded-xl">
           <Logo />
         </Link>
-        <nav className="flex items-center gap-1 text-[15px]">
-          <Link href="/" className="hidden rounded-full px-3.5 py-2 font-medium hover:bg-lavender sm:inline-block">
+        <nav aria-label="Main" className="hidden items-center gap-8 text-[15px] text-ink-body md:flex">
+          <Link href="/" className="transition-colors hover:text-spark">
             Directory
           </Link>
-          <a href="https://buildemics.com" className="hidden rounded-full px-3.5 py-2 font-medium hover:bg-lavender md:inline-block">
+          <Link href="/?featured=1" className="transition-colors hover:text-spark">
+            Researchers
+          </Link>
+          <a href="https://buildemics.com" className="transition-colors hover:text-spark">
             Buildemics.com
           </a>
-          <AuthNav />
         </nav>
+        <div className="flex items-center justify-end gap-1">
+          <AuthNav />
+        </div>
       </div>
     </header>
   );

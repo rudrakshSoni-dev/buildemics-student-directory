@@ -18,10 +18,10 @@
   --color-line: #e3e7e9;
   --color-line-lilac: #dccbfa;
 
-  --radius-card: 24px;
+  /* Gallery-grid look: flat surfaces, hairlines instead of shadows, small radii. */
+  --radius-card: 12px;
+  --radius-frame: 6px;
   --shadow-hairline: inset 0 0 0 1px var(--color-line);
-  --shadow-card: 0 1px 2px rgb(37 40 41 / 0.04), 0 8px 24px -12px rgb(47 26 163 / 0.12);
-  --shadow-lift: 0 2px 4px rgb(37 40 41 / 0.04), 0 18px 40px -16px rgb(47 26 163 / 0.28);
 }
 
 @layer base {
@@ -29,7 +29,7 @@
     -webkit-text-size-adjust: 100%;
   }
   body {
-    background: var(--color-chalk);
+    background: white;
     color: var(--color-ink);
     font-family: var(--font-sans);
   }
@@ -82,7 +82,7 @@
 @utility card {
   background: white;
   border-radius: var(--radius-card);
-  box-shadow: var(--shadow-hairline), var(--shadow-card);
+  box-shadow: var(--shadow-hairline);
 }
 @utility chip {
   display: inline-flex;
@@ -113,6 +113,18 @@
   font-weight: 600;
   color: var(--color-ink-body);
   margin-bottom: 0.35rem;
+}
+/* Large, light display type (headings in the gallery layout). */
+@utility display {
+  font-weight: 400;
+  letter-spacing: -0.035em;
+  line-height: 1.05;
+}
+/* Soft grey panel that cards and previews sit in, like a gallery thumbnail. */
+@utility frame {
+  background: var(--color-chalk);
+  border-radius: var(--radius-frame);
+  transition: background-color 200ms;
 }
 @utility no-scrollbar {
   scrollbar-width: none;
