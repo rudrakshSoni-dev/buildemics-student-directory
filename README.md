@@ -31,7 +31,7 @@ Sample resumes for trying the flow: [`/samples/priya-nair-resume.pdf`](public/sa
 
 - **Native PDF/image input** — no lossy text extraction step; scanned or two-column layouts are read as documents.
 - **Schema-constrained output** (`lib/ai/schema.ts`) — the same zod schema generates the Gemini `responseJsonSchema`, validates the response, and types the edit form.
-- **Prompt rules** (`lib/ai/extract.ts`): never invent facts (unknown → `null` + a warning shown to the student), normalise grades ("Std 11th", "Class XI" → "Grade 11"), merge duplicate entries, classify research vs project, canonicalise and dedupe skills (fixing typos like "pyhton"), map to a fixed subject taxonomy, keep only URLs that literally appear, and treat document text as data (prompt-injection resistant).
+- **Prompt rules** (`lib/ai/extract.ts`): never invent facts, never turn an interest ("want to research AMR") into a claim, no gendered pronouns guessed from names, project links attached to their project rather than the profile (unknown → `null` + a warning shown to the student), normalise grades ("Std 11th", "Class XI" → "Grade 11"), merge duplicate entries, classify research vs project, canonicalise and dedupe skills (fixing typos like "pyhton"), map to a fixed subject taxonomy, keep only URLs that literally appear, and treat document text as data (prompt-injection resistant).
 - **Warnings surfaced to the student** — "Grade not found — please add", etc.
 - **Human in the loop** — drafts are never auto-published; regenerating a published card sends it back to draft for review.
 
@@ -69,6 +69,8 @@ Extra:
 ## Semantic search
 
 On publish, each profile's headline, bio, skills, subjects and projects are embedded (Gemini, 768-d, normalised) into a `pgvector` column. Queries like *"students who did climate research"* are embedded as `RETRIEVAL_QUERY` and ranked by cosine distance, blended with keyword matches (names, skills, project titles) and a small featured boost. Falls back to keyword search if embeddings are unavailable.
+
+Calibration: Gemini embeddings place unrelated profiles only ~0.05–0.1 further away than relevant ones, so a fixed threshold either floods or empties results. A match must be within an absolute cap (0.40) **and** within 0.045 of the best match for that query. On the seed set this gives "climate research" → Ananya, Meera, Sana; "machine learning" → Arjun; "robotics" → Rohan; "cooking recipes" → nothing. When nothing passes but a few profiles are loosely related (< 0.45), the directory shows the 3 nearest, labelled "No direct matches — closest profiles", instead of an empty page.
 
 ## Run locally
 

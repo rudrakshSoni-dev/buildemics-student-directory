@@ -22,11 +22,21 @@ export type DirectoryResult = {
   total: number;
   page: number;
   pageCount: number;
-  mode: "browse" | "semantic" | "keyword";
+  /** "closest" = nothing passed the semantic cut-off; showing the nearest few, labelled as such. */
+  mode: "browse" | "semantic" | "keyword" | "closest";
 };
 
-/** Cosine distance cut-off for semantic matches (lower = stricter). */
-const MAX_DISTANCE = Number(process.env.SEMANTIC_MAX_DISTANCE ?? 0.42);
+/**
+ * Semantic matches must pass an absolute cosine-distance cap AND sit close to the best
+ * match for the query. Gemini embeddings put unrelated profiles only ~0.05–0.1 further
+ * away than relevant ones, so a fixed cap alone either floods results or drops them.
+ * Calibrated on the seed set (see README → Semantic search).
+ */
+const MAX_DISTANCE = Number(process.env.SEMANTIC_MAX_DISTANCE ?? 0.4);
+const RELATIVE_WINDOW = Number(process.env.SEMANTIC_RELATIVE_WINDOW ?? 0.045);
+/** With no confident match, still offer the nearest few profiles if they're at least loosely related. */
+const CLOSEST_MAX_DISTANCE = 0.45;
+const CLOSEST_COUNT = 3;
 
 function filterWhere(f: DirectoryFilters): Prisma.ProfileWhereInput {
   const and: Prisma.ProfileWhereInput[] = [publicWhere];
@@ -99,11 +109,23 @@ export async function searchDirectory(f: DirectoryFilters): Promise<DirectoryRes
   const scores = new Map<string, number>();
   for (const id of keyword) scores.set(id, 0.5);
   if (semantic) {
+    const best = Math.min(...semantic.values());
+    const cutoff = Math.min(MAX_DISTANCE, best + RELATIVE_WINDOW);
     for (const [id, dist] of semantic) {
-      if (dist > MAX_DISTANCE && !keywordSet.has(id)) continue;
+      if (dist > cutoff && !keywordSet.has(id)) continue;
       scores.set(id, (scores.get(id) ?? 0) + (1 - dist));
     }
   }
+  if (!scores.size && semantic) {
+    const near = [...semantic].filter(([, d]) => d < CLOSEST_MAX_DISTANCE);
+    if (near.length) {
+      const rows = await db.profile.findMany({ where: { AND: [where, { id: { in: near.map(([id]) => id) } }] }, include: publicInclude });
+      rows.sort((a, b) => semantic.get(a.id)! - semantic.get(b.id)!);
+      const top = rows.slice(0, CLOSEST_COUNT);
+      return { profiles: top.map(toPublicProfile), total: top.length, page: 1, pageCount: 1, mode: "closest" };
+    }
+  }
+
   const ids = [...scores.keys()];
   const rows = ids.length
     ? await db.profile.findMany({ where: { AND: [where, { id: { in: ids } }] }, include: publicInclude })

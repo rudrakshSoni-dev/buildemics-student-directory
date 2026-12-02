@@ -123,7 +123,11 @@ export default async function DirectoryPage(props: PageProps<"/">) {
 
         <div className="mt-8 flex flex-wrap items-baseline justify-between gap-2">
           <h2 className="text-lg font-semibold">
-            {f.q ? (
+            {f.q && result.mode === "closest" ? (
+              <>
+                No direct matches for <span className="text-spark">“{f.q}”</span> — closest profiles
+              </>
+            ) : f.q ? (
               <>
                 Results for <span className="text-spark">“{f.q}”</span>
               </>
@@ -135,7 +139,7 @@ export default async function DirectoryPage(props: PageProps<"/">) {
             <span className="ml-2 text-[15px] font-normal text-ink-muted">{result.total}</span>
           </h2>
           <div className="flex items-center gap-3 text-sm text-ink-muted">
-            {result.mode === "semantic" && <span className="chip">AI semantic search</span>}
+            {(result.mode === "semantic" || result.mode === "closest") && <span className="chip">AI semantic search</span>}
             {active && (
               <Link href="/" className="font-medium text-spark hover:underline">
                 Clear filters
