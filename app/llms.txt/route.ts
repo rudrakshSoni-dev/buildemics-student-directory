@@ -6,7 +6,7 @@ export const revalidate = 3600;
 export async function GET() {
   const profiles = await getAllPublicProfiles();
   const line = (p: (typeof profiles)[number]) =>
-    `- [${p.name}](${absoluteUrl(`/students/${p.slug}.md`)}): ${[p.isFeatured ? "Buildemics Researcher." : "", p.headline, p.skills.length ? `Skills: ${p.skills.slice(0, 5).join(", ")}.` : ""]
+    `- [${p.name}](${absoluteUrl(`/students/${p.slug}.md`)}): ${[p.isFeatured ? "Buildemics Researcher." : "", p.headline && (/[.!?]$/.test(p.headline) ? p.headline : `${p.headline}.`), p.skills.length ? `Skills: ${p.skills.slice(0, 5).join(", ")}.` : ""]
       .filter(Boolean)
       .join(" ")}`;
   const featured = profiles.filter((p) => p.isFeatured);

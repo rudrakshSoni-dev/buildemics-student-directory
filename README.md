@@ -2,7 +2,7 @@
 
 A public, searchable directory of Buildemics students. A student logs in, gives consent, uploads a resume or projects, and **Gemini turns them into a structured, editable profile card** that appears in the directory. Every profile is server-rendered and machine-readable, so AI search engines (ChatGPT, Perplexity, Google AI Overviews, Claude) can read and cite it.
 
-**Live:** _see submission email_ · **Test login:** `demo@buildemics.test` / `buildemics-demo` (pre-filled on `/login`) · **Admin:** credentials shared in the submission email
+**Live:** https://buildemics-student-directory-sage.vercel.app · **Test login:** `demo@buildemics.test` / `buildemics-demo` (pre-filled on `/login`) · **Admin:** credentials shared in the submission email
 
 Sample resumes for trying the flow: [`/samples/priya-nair-resume.pdf`](public/samples/priya-nair-resume.pdf) (clean) and [`/samples/messy-scanned-resume.pdf`](public/samples/messy-scanned-resume.pdf) (image-only scan, two columns, typos, duplicate entries).
 
